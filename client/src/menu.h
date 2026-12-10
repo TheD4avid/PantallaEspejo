@@ -1,10 +1,10 @@
 /* Menú en la ventana del espejo (M6, solo Windows).
  *
- * Como el parche de la 1.2 en scrcpy: la barra de menú es parte de la
- * ventana SDL (SetMenu sobre su HWND) y los comandos se interceptan con
- * SDL_SetWindowsMessageHook. Las opciones son las mismas del
- * configurador; las de ventana y grabación se aplican en vivo, las de
- * vídeo/audio piden reiniciar la sesión (el callback avisa a main.c).
+ * La barra de menú es parte de la ventana SDL (SetMenu sobre su HWND)
+ * y los comandos se interceptan con SDL_SetWindowsMessageHook. Las
+ * opciones son las mismas del configurador; las de ventana y grabación
+ * se aplican en vivo, las de vídeo/audio piden reiniciar la sesión
+ * (el callback avisa a main.c).
  */
 #ifndef PANTALLA_MENU_H
 #define PANTALLA_MENU_H

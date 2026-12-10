@@ -9,8 +9,8 @@
  * opciones, un botón "Iniciar espejo" y un registro de lo que pasa. Al
  * iniciar, lanza el cliente 2.0 ("Pantalla Espejo.exe", que está junto
  * a ella) con las opciones elegidas como argumentos de línea de
- * comandos. El cliente ya no necesita adb.exe ni scrcpy: conecta por
- * ADB en proceso (libusb) y sube él mismo el servidor al teléfono.
+ * comandos. El cliente no necesita adb.exe: conecta por ADB en
+ * proceso (libusb) y sube él mismo el servidor al teléfono.
  *
  * Es un programa GUI: no abre ninguna ventana de consola, y el cliente
  * se lanza con CREATE_NO_WINDOW, así que la única ventana que se ve es
@@ -31,19 +31,17 @@
  * las opciones se pueden cambiar sin abrir la ventana. Cuando el espejo
  * se cierra, la ventana de configuración vuelve a aparecer.
  *
- * El menú también vivirá DENTRO de la ventana del espejo (en la ventana
- * SDL del cliente, como en la 1.2 vivía dentro de la ventana de scrcpy);
- * esa parte aún está pendiente en la 2.0. Por ahora el menú está en esta
- * ventana y en el icono de la bandeja.
+ * El menú también vive DENTRO de la ventana del espejo (en la ventana
+ * SDL del cliente): las opciones de ventana y grabación se aplican en
+ * vivo y las de vídeo/audio reinician la sesión con la nueva config.
  *
  * El título de la ventana muestra el modelo del dispositivo conectado:
  * "Pantalla Espejo - POCO 23113RKC6G". El dispositivo se detecta
  * ejecutando el cliente con --list-devices (sin adb.exe).
  *
- * La conexión WiFi y la grabación MP4 aún están pendientes en el
- * cliente 2.0: si se eligen, el configurador pasa los argumentos
- * (--wifi/--record) y avisa en el registro que por ahora el espejo
- * usará USB y no grabará, hasta que lleguen esas partes.
+ * La conexión WiFi y la grabación MP4 ya funcionan en el cliente 2.0:
+ * si se eligen, el configurador pasa los argumentos (--wifi/--record)
+ * y el cliente los aplica.
  *
  * Compilar (MinGW-w64 / llvm-mingw), desde la carpeta launcher/:
  *   x86_64-w64-mingw32-windres app.rc -O coff -o app.res
@@ -873,11 +871,8 @@ static void show_about(void) {
         "Pantalla Espejo 2.0\n"
         "Espejo de pantalla para POCO F6 Pro (1080p, 60 fps, audio espejo).\n"
         "Motor propio, reescrito desde cero (servidor Android + cliente\n"
-        "Windows), sin scrcpy ni adb.exe.\n\n"
-        "Inspirado en scrcpy v5.0.1, de Romain Vimont y el equipo de\n"
-        "Genymobile (licencia Apache 2.0). Gracias a su trabajo existe\n"
-        "esta app: sin scrcpy no habr\355a Pantalla Espejo.\n\n"
-        "El POCO F6 Pro es de Xiaomi. Esta app no est\341 afiliada a Xiaomi ni a Genymobile.",
+        "Windows).\n\n"
+        "El POCO F6 Pro es de Xiaomi. Esta app no est\341 afiliada a Xiaomi.",
         "Acerca de", MB_OK | MB_ICONINFORMATION);
 }
 

@@ -2,13 +2,8 @@
 
 Duplicación de pantalla para el **POCO F6 Pro** en Windows, **escrita desde
 cero**: servidor propio en el teléfono (Java/Android) y cliente propio en la
-PC (C/Windows). Sin scrcpy, sin `adb.exe`, sin procesos separados: un solo
-proceso en la PC que habla USB directo con el teléfono.
-
-> **Gracias a Romain Vimont y al equipo de Genymobile**, que crearon scrcpy.
-> Pantalla Espejo 1.x se construyó sobre su trabajo; esta versión 2.0 es un
-> motor propio, pero sin scrcpy no existiría ni la idea ni el punto de
-> referencia. Licencia Apache 2.0.
+PC (C/Windows). Un solo proceso en la PC que habla USB directo con el
+teléfono, sin procesos externos ni intermediarios.
 
 ## Qué hace
 
@@ -25,16 +20,16 @@ Lo mismo que Pantalla Espejo 1.2, con el mismo preset para el POCO F6 Pro:
 
 ## Por qué desde cero
 
-La 1.x usa el motor de scrcpy (tres procesos: configurador + `scrcpy.exe` +
-`adb.exe`). Esta versión une todo en un solo proceso: el cliente habla el
-protocolo ADB directamente por USB (sin `adb.exe`), lanza el servidor en el
-teléfono y recibe vídeo y audio por un solo canal. El menú es parte de la
-app desde el principio, no un añadido.
+La 1.x usaba tres procesos separados (configurador + motor + `adb.exe`).
+Esta versión une todo en un solo proceso: el cliente habla el protocolo
+ADB directamente por USB, lanza el servidor en el teléfono y recibe vídeo
+y audio por un solo canal. El menú es parte de la app desde el principio,
+no un añadido.
 
-Honestidad: el trabajo pesado lo sigue haciendo el hardware (el teléfono
-codifica con MediaCodec, la PC decodifica con su GPU). Lo que se gana es
-arquitectura: menos procesos, menos sobrecarga, control total del código y
-nada de depender de las versiones de scrcpy.
+El trabajo pesado lo hace el hardware (el teléfono codifica con
+MediaCodec, la PC decodifica con su GPU). Lo que se gana es arquitectura:
+menos procesos, menos sobrecarga y control total del código y de cada
+parte del sistema.
 
 ## Estructura
 

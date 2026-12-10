@@ -30,7 +30,7 @@ BEGIN
             VALUE "FileDescription", "Pantalla Espejo 2.0 - Configurador del espejo para POCO F6 Pro"
             VALUE "FileVersion", "2.0"
             VALUE "InternalName", "Pantalla Espejo"
-            VALUE "LegalCopyright", "Motor propio, inspirado en scrcpy v5.0.1 (Genymobile), licencia Apache 2.0"
+            VALUE "LegalCopyright", "Pantalla Espejo 2.0 - Motor propio, TheD4avid"
             VALUE "OriginalFilename", "Pantalla Espejo.exe"
             VALUE "ProductName", "Pantalla Espejo"
             VALUE "ProductVersion", "2.0"

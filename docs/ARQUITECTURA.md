@@ -34,8 +34,7 @@ canal recibe vídeo y audio, y manda control (toques, teclas, texto).
   libusb. Menos procesos, menos fallos de "servidor adb bloqueado", y el
   `.exe` único no necesita llevar `adb.exe` ni sus DLLs.
 - **Un solo canal**: vídeo, audio y control van por el mismo socket (con
-  tramas). scrcpy usa un socket por flujo; aquí uno solo simplifica el
-  reenvío y el código.
+  tramas). Un solo canal simplifica el reenvío y el código.
 - **Menú nativo desde el día uno**: la ventana del espejo es nuestra
   (SDL3 + Win32), así que el menú es parte de ella, como en la 1.2.
 - **Mismo preset que la 1.2**: 1080p, 60 fps, 12 Mbps, Opus 128k. El
@@ -50,8 +49,7 @@ canal recibe vídeo y audio, y manda control (toques, teclas, texto).
    autorización la primera vez.
 3. El cliente sube el servidor al teléfono (`SYNC SEND` a
    `/data/local/tmp/pantalla-espejo-server.jar`, o lo deja ya instalado) y
-   lo arranca con `shell:CLASSPATH=... app_process / com.pantallaespejo.Server`
-   (igual que hace scrcpy con su servidor).
+   lo arranca con `shell:CLASSPATH=... app_process / com.pantallaespejo.Server`.
 4. El servidor abre un socket local (`localabstract:pantalla-espejo`) y
    espera; el cliente hace `forward` de un socket TCP local a ese socket
    abstracto y conecta.
@@ -79,16 +77,16 @@ que FFmpeg lo decodifique sin estado previo. El audio es Opus a 48 kHz.
 
 ## Captura en el teléfono
 
-- **Vídeo**: `MediaProjection` + `VirtualDisplay` + `MediaCodec` (encoder
-  `video/avc` o `video/hevc`). La proyección se obtiene con el token del
-  sistema (el servidor corre como `shell`, con el mismo mecanismo que usa
-  scrcpy: `MediaProjectionManager.createProjection` con el UID shell).
-  La primera vez Android pide permiso en el teléfono; después queda
-  concedido mientras el servidor corre.
-- **Audio**: `AudioPlaybackCapture` (API 29+) sobre la misma proyección,
-  codificado a Opus. Sin proyección de audio no hay espejo de audio.
-- **Control**: inyección con `InputManager` (shell tiene permiso), igual
-  que scrcpy. Coordenadas normalizadas a la resolución real.
+- **Vídeo**: pantalla virtual de `DisplayManager` (con plan B por
+  `SurfaceControl`), sin `MediaProjection`: el servidor corre como
+  `shell` y no pide permiso al usuario. La pantalla virtual se alimenta
+  a `MediaCodec` (encoder `video/avc` o `video/hevc`).
+- **Audio**: API oculta `AudioPolicy`/`AudioMix` (Android 13+), que
+  funciona como `shell`; ruta `LOOP_BACK` (espejo, no suena en el
+  teléfono) o `LOOP_BACK_RENDER` (dup, suena también). PCM 48 kHz
+  estéreo codificado a Opus.
+- **Control**: inyección con `InputManager` (API oculta, como `shell`).
+  Coordenadas normalizadas a la resolución real.
 
 ## Cliente (PC)
 
@@ -127,9 +125,8 @@ Cada hito se prueba en un POCO F6 Pro real (David) antes de seguir:
   `PantallaEspejo-2-M2-test` en su PC con el teléfono conectado.)
 - **M3** — Vídeo: captura + MediaCodec + decodificación + ventana.
   Prueba: se ve la pantalla del teléfono a 1080p60 en la PC.
-  (Hecho 1 dic 2026: la captura NO usa MediaProjection — scrcpy tampoco:
-  usa una pantalla virtual de DisplayManager, con plan B por
-  SurfaceControl, que funciona como `shell` sin pedir permiso al
+  (Hecho 1 dic 2026: la captura no usa MediaProjection: usa una
+  pantalla virtual de DisplayManager, con plan B por SurfaceControl, que funciona como `shell` sin pedir permiso al
   usuario. Servidor .jar compilado con javac + d8 (JDK 17, plataforma
   android-34, build-tools 34.0.0; el SDK se instaló a mano porque
   sdkmanager no pasa por el proxy de la VM); cliente con FFmpeg
@@ -138,10 +135,10 @@ Cada hito se prueba en un POCO F6 Pro real (David) antes de seguir:
   su PC con el teléfono conectado y reporte si se ve el espejo.)
 - **M4** — Audio: captura + Opus + reproducción. Prueba: se oye el
   teléfono en la PC (y con `--audio-dup` también en el teléfono).
-  (Hecho 1 dic 2026 ~07:34: la captura NO usa MediaProjection — scrcpy
-  tampoco: usa la API oculta AudioPolicy/AudioMix (Android 13+), que
-  funciona como `shell`; ruta LOOP_BACK (espejo, no suena en el
-  teléfono) o LOOP_BACK_RENDER (dup, suena también). PCM 48 kHz estéreo
+  (Hecho 1 dic 2026 ~07:34: la captura no usa MediaProjection: usa la
+  API oculta AudioPolicy/AudioMix (Android 13+), que funciona como
+  `shell`; ruta LOOP_BACK (espejo, no suena en el teléfono) o
+  LOOP_BACK_RENDER (dup, suena también). PCM 48 kHz estéreo
   → Opus 128 kbps por MediaCodec; cliente con FFmpeg (decodificador
   Opus) + SDL3. Prueba `PantallaEspejo-2-M4-test` entregada; pendiente
   que David la corra y reporte si se oye el audio del teléfono en la
@@ -167,7 +164,7 @@ Cada hito se prueba en un POCO F6 Pro real (David) antes de seguir:
   falla). M6 completo; prueba `PantallaEspejo-2-M6-dev.zip` (SHA-256
   7c56382b..., 61 MB).)
 - **M7** — Empaquetado (.exe único, ZIP, instalador NSIS), docs y envío
-  a Microsoft. Prueba: instalar y usar sin scrcpy ni adb.exe en la PC.
+  a Microsoft. Prueba: instalar y usar sin dependencias externas en la PC.
   (Hecho 1 dic 2026: `.exe` único SFX con el configurador como entrada,
   ZIP y Setup-2.0 NSIS, los tres verificados. El envío a Microsoft
   necesita la cuenta de David y se hace por versión, como en la 1.x.)
